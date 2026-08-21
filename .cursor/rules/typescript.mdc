@@ -5,23 +5,13 @@ alwaysApply: true
 
 # TypeScript
 
-Do:
-
-- Use explicit `interface` / `type` for restaurants, foods, cart, orders, delivery stages.
-- Type public function parameters and return values.
-
-Do not:
-
-- Use `any`.
-- Use `as` only to silence TypeScript.
-- Widen shared types in `src/types/` to fix one call site.
+- Strict. No `any`. No `as` to silence errors.
+- Domain models in `src/types/domain.ts` (`Restaurant`, `Food`, `Cart`, `Order`, `Delivery`, `DeliveryStatus`, `Driver`).
+- Prefer `interface` for objects, `type` for unions.
+- Type public params and return values. Do not weaken shared types for one call site.
 
 ```ts
-// ❌
-function eta(status: any, ms = 3000) {}
-
-// ✅
-type DeliveryStage = 'ORDER_PLACED' | 'PREPARING' | 'READY_FOR_PICKUP'
+type DeliveryStatus =
+  | 'ORDER_PLACED' | 'PREPARING' | 'READY_FOR_PICKUP'
   | 'DRIVER_PICKING_UP' | 'ON_THE_WAY' | 'NEARBY' | 'DELIVERED'
-function eta(stage: DeliveryStage): number { /* from config */ }
 ```

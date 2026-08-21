@@ -1,19 +1,19 @@
 ---
-description: Required Vue 3 tech stack and Composition API conventions
+description: Vue 3 stack, pnpm, Composition API — no extra framework or backend
 alwaysApply: true
 ---
 
 # Tech Stack
 
-Use only: Vue 3, TypeScript, Vite, Pinia, Vue Router, UnoCSS.
+Vue 3, TypeScript, Vite, Pinia, Vue Router, UnoCSS. Package manager: **pnpm** only.
 
 Do:
 
-- New Vue files use `<script setup lang="ts">`.
-- Put reusable logic in composables, not Options API.
+- New Vue files: `<script setup lang="ts">`.
+- Reusable logic in composables, not Options API.
 
 Do not:
 
-- Add React, Angular, Svelte, or another UI framework.
-- Replace Vue 3, Pinia, Vue Router, Vite, or UnoCSS unless explicitly asked.
-- Add a backend, BFF, or HTTP API layer for orders or payment.
+- Add React/Angular/Svelte or replace the stack unless asked.
+- Add a backend, BFF, or HTTP API for orders/payment.
+- Use npm or yarn (no `package-lock.json` / `yarn.lock`).

@@ -1,24 +1,28 @@
 ---
-description: Vue component split, Chinese copy, mobile-first UI, restrained animation
+description: Vue split, Chinese copy, mobile column, animation cleanup
 alwaysApply: true
 ---
 
 # Components
 
-`src/pages/` compose data and navigation. `src/components/` present UI via props / emits.
-
-Avoid giant Vue files. Split when a file is hard to follow. Do not create a `containers/` directory.
+Pages compose stores + navigation. Components use props/emits.
+Split when a file is hard to follow (~200 lines soft limit). No `containers/`.
+Do not put fee/ETA/stage-machine logic in presentational components.
 
 # Copy
 
-User-visible text is Simplified Chinese. Do not ship English buttons or empty states unless asked.
+User-visible text is Simplified Chinese.
 
-# UI
+# Responsive
 
-Mobile-first, usable on desktop. Reuse existing spacing, type, radius, shadows, buttons, cards.
-Do not invent a new visual style for one screen.
+Mobile-first CSS. Primary canvas is a **PC website** (768 / 1440), not a 430px phone column.
+Breakpoints: 375, 390, 414, 768, 1440.
+Desktop: full-width top header + centered content (`max-width: 1080–1280px`).
+Bottom navigation and cart dock only below 768px.
+Touch targets ≥ 44px. Respect safe-area. Reuse tokens; do not invent a new style per screen.
 
 # Animation
 
-Motion must explain state change. Prefer CSS and Vue `<Transition>`.
-Use `requestAnimationFrame` only for continuous movement (mock map tracking).
+Motion explains state. Prefer CSS and Vue `<Transition>`.
+`requestAnimationFrame` only for continuous fake-map movement.
+Clear every `setTimeout` / `setInterval` / rAF / listener in `onUnmounted`.

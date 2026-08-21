@@ -1,15 +1,20 @@
 ---
-description: Dependency restraint and do-not-rewrite-unrelated-files discipline
+description: Forbidden changes, no drive-by refactors, dependency restraint
 alwaysApply: true
 ---
 
+# Forbidden
+
+- `any`; business logic in presentational UI; mock catalogs in pages.
+- Extra deps for small utilities; extra UI frameworks.
+- Real payment, real maps, real order/courier APIs.
+- Giant components; `containers/`; over-abstract plugin systems.
+- Rewriting unrelated files; refactoring working code “while here”.
+- Removing features unless asked.
+- Architecture change without explaining why first.
+- Large edits without reading existing code.
+- Timers/rAF without `onUnmounted` cleanup.
+
 # Dependencies
 
-Before adding a package: implement with the current stack if possible; skip tiny utility libraries.
-
-# Change Discipline
-
-- Do not rewrite unrelated files.
-- Do not change architecture without explaining why first.
-- Do not remove existing functionality unless explicitly requested.
-- Significant architectural decisions: explain the reason, then implement.
+Implement with the current stack first. Skip tiny utility libraries.

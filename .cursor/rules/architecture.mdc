@@ -1,31 +1,21 @@
 ---
-description: src/ directory responsibilities, Pinia state, and mock data separation
+description: src/ layout, setup Pinia stores, mock data only in data/
 globs: src/**/*
 alwaysApply: false
 ---
 
 # Architecture
 
-Keep code under `src/`. Do not put app modules at the repo root.
+App code stays under `src/`: `pages`, `components/{common,home,restaurant,food,cart,checkout,delivery,layout}`, `layouts`, `router`, `stores`, `composables`, `data`, `types`, `utils`, `styles`.
 
-- `src/pages/` — page-level composition only
-- `src/components/` — reusable UI
-- `src/layouts/` — app chrome / shells
-- `src/router/` — Vue Router
-- `src/stores/` — Pinia application state
-- `src/composables/` — reusable business logic
-- `src/data/` — mock data only
-- `src/types/` — shared types
-- `src/utils/` — pure helpers
-- `src/styles/` — design tokens and global CSS
+# Pinia
 
-# State
-
-Pinia holds shared app state (cart, order, user, delivery).
-Do not duplicate that state in several components.
-Keep purely visual state (open/closed, hover, local input) in the component.
+Setup stores (`defineStore('cart', () => { ... })`). One store per domain: `user`, `cart`, `order`, `ui`.
+Stores own app state and mutations. Do not duplicate that state in components.
+Purely visual state stays local. Persist via `src/utils/storage.ts`, not scattered `localStorage`.
+Do not add a composable that only re-exports a store.
 
 # Mock Data
 
-Large datasets live in `src/data/`, not inside Vue components.
-Pages and components import from `src/data/`, stores, or composables — never inline restaurant/food catalogs.
+Catalogs and delivery timings live in `src/data/`. Stable string IDs.
+Never inline restaurant/food lists in Vue files.
