@@ -1,0 +1,25 @@
+---
+description: Product identity and simulation boundaries for FoodDeliverySimulator
+alwaysApply: true
+---
+
+# Product
+
+FoodDeliverySimulator is a virtual food delivery app. The user completes:
+
+Browse → Order → Prepare → Pickup → Delivery → Delivered
+
+It must feel like a real consumer food delivery app.
+
+Allowed:
+
+- Virtual checkout and a fake payment sheet (success is simulated, no money moves).
+- Mock map, mock GPS, mock courier movement.
+- Frontend-only persistence (Pinia + localStorage / sessionStorage).
+
+Forbidden:
+
+- Real payment (WeChat, Alipay, Stripe, card gateways).
+- Real food delivery or courier dispatch.
+- Real external orders or backend checkout APIs.
+- Real map / geocoding SDKs (Amap, Google Maps, Mapbox).

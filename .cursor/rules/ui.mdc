@@ -1,0 +1,24 @@
+---
+description: Vue component split, Chinese copy, mobile-first UI, restrained animation
+alwaysApply: true
+---
+
+# Components
+
+`src/pages/` compose data and navigation. `src/components/` present UI via props / emits.
+
+Avoid giant Vue files. Split when a file is hard to follow. Do not create a `containers/` directory.
+
+# Copy
+
+User-visible text is Simplified Chinese. Do not ship English buttons or empty states unless asked.
+
+# UI
+
+Mobile-first, usable on desktop. Reuse existing spacing, type, radius, shadows, buttons, cards.
+Do not invent a new visual style for one screen.
+
+# Animation
+
+Motion must explain state change. Prefer CSS and Vue `<Transition>`.
+Use `requestAnimationFrame` only for continuous movement (mock map tracking).

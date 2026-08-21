@@ -1,0 +1,31 @@
+---
+description: src/ directory responsibilities, Pinia state, and mock data separation
+globs: src/**/*
+alwaysApply: false
+---
+
+# Architecture
+
+Keep code under `src/`. Do not put app modules at the repo root.
+
+- `src/pages/` — page-level composition only
+- `src/components/` — reusable UI
+- `src/layouts/` — app chrome / shells
+- `src/router/` — Vue Router
+- `src/stores/` — Pinia application state
+- `src/composables/` — reusable business logic
+- `src/data/` — mock data only
+- `src/types/` — shared types
+- `src/utils/` — pure helpers
+- `src/styles/` — design tokens and global CSS
+
+# State
+
+Pinia holds shared app state (cart, order, user, delivery).
+Do not duplicate that state in several components.
+Keep purely visual state (open/closed, hover, local input) in the component.
+
+# Mock Data
+
+Large datasets live in `src/data/`, not inside Vue components.
+Pages and components import from `src/data/`, stores, or composables — never inline restaurant/food catalogs.

@@ -1,0 +1,32 @@
+---
+description: Deterministic, configurable delivery simulation stages and timing
+globs: src/stores/**/*.ts,src/composables/**/*.ts,src/utils/**/*.ts,src/data/**/*.ts,src/types/**/*.ts,src/components/delivery/**/*.vue,src/pages/**/*.vue
+alwaysApply: false
+---
+
+# Delivery Simulation
+
+Deterministic and configurable. Stages and timing are data, not UI literals.
+
+Do:
+
+- Keep stage list and durations in one config consumed by delivery logic.
+- Advance stages in stores / composables, not ad-hoc timers in components.
+
+Do not:
+
+- Scatter `setTimeout(3000)` (or similar) across pages.
+- Skip, rename, or invent stages without updating the shared config.
+
+Canonical stages:
+
+ORDER_PLACED → PREPARING → READY_FOR_PICKUP → DRIVER_PICKING_UP → ON_THE_WAY → NEARBY → DELIVERED
+
+```ts
+// ❌ in a page
+setTimeout(() => order.status = 'on the way', 3000)
+
+// ✅
+// src/data/delivery.ts — stages + durationMs
+// src/composables/useDelivery.ts — reads config, updates the order store
+```

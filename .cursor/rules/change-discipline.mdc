@@ -1,0 +1,15 @@
+---
+description: Dependency restraint and do-not-rewrite-unrelated-files discipline
+alwaysApply: true
+---
+
+# Dependencies
+
+Before adding a package: implement with the current stack if possible; skip tiny utility libraries.
+
+# Change Discipline
+
+- Do not rewrite unrelated files.
+- Do not change architecture without explaining why first.
+- Do not remove existing functionality unless explicitly requested.
+- Significant architectural decisions: explain the reason, then implement.
