@@ -53,7 +53,7 @@ const emit = defineEmits<{
   padding: 0 var(--space-3);
   border: 0;
   border-radius: 999px;
-  background: rgb(255 255 255 / 92%);
+  background: var(--color-on-image);
   font-size: 14px;
   font-weight: 600;
 }
@@ -78,17 +78,17 @@ const emit = defineEmits<{
   gap: var(--space-2);
   margin: 8px 0 0;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .rating {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-weight: 700;
 }
 
 .tags {
   margin: 8px 0 0;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 </style>

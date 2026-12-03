@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import CategoryIcon from '@/components/home/CategoryIcon.vue'
 import type { Category } from '@/types'
 
 defineProps<{
@@ -15,7 +16,7 @@ defineProps<{
       class="item"
       :to="{ name: 'category', params: { id: item.id } }"
     >
-      <span class="emoji" aria-hidden="true">{{ item.emoji }}</span>
+      <span class="category-icon"><CategoryIcon :category-id="item.id" /></span>
       <span class="name">{{ item.name }}</span>
     </RouterLink>
   </nav>
@@ -33,13 +34,13 @@ defineProps<{
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   min-height: 44px;
   color: var(--color-text);
   text-decoration: none;
 }
 
-.emoji {
+.category-icon {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -52,6 +53,11 @@ defineProps<{
 }
 
 .name {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
+
+@media (min-width: 768px) { .row { grid-template-columns: repeat(7, minmax(0, 1fr)); padding-block: var(--space-6); gap: var(--space-4); }.category-icon { width: 56px; height: 56px; } }
+.category-icon { color: var(--color-accent-text); box-shadow: none; border: 1px solid var(--color-border); }
+.item:hover .category-icon { border-color: var(--color-accent-text); background: var(--color-accent-soft); }
+
 </style>

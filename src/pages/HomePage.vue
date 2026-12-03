@@ -36,13 +36,13 @@ function selectAddress(id: string): void {
 
 <template>
   <div class="home">
+    <h1 class="home-title">今天想吃什么？</h1>
     <AddressBar
       :label="user.address?.label ?? '选择地址'"
       :detail="user.address?.detail ?? '请先选择收货地址'"
       @open="ui.openAddressPicker()"
     />
     <SearchEntry />
-    <HeroCta />
     <RecentOrderCard
       v-if="inFlight"
       :order-id="inFlight.id"
@@ -52,12 +52,13 @@ function selectAddress(id: string): void {
     <CategoryRow :categories="categories" />
     <section class="nearby">
       <h2>附近餐厅</h2>
-      <ul>
+      <ul class="restaurant-grid">
         <li v-for="item in nearby" :key="item.id">
           <RestaurantCard :restaurant="item" />
         </li>
       </ul>
     </section>
+    <HeroCta />
     <AddressPicker
       :open="ui.addressPickerOpen"
       :addresses="addresses"
@@ -79,10 +80,10 @@ function selectAddress(id: string): void {
 }
 
 .nearby ul {
-  display: grid;
   gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.home-title { margin: 0; padding: var(--space-6) var(--space-4) var(--space-2); font-size: var(--fs-2xl); }
 </style>

@@ -78,6 +78,6 @@ function toOrder(orderId: string, status: DeliveryStatus): { name: 'track' | 'ar
   display: block;
   margin-top: 4px;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 </style>

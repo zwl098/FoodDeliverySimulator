@@ -14,7 +14,7 @@ const links = [
   { name: 'home', to: '/', label: '首页' },
   { name: 'orders', to: '/orders', label: '订单' },
   { name: 'cart', to: '/cart', label: '购物车' },
-  { name: 'design-system', to: '/design-system', label: '视觉规范' },
+  { name: 'recipes', to: '/recipes', label: '食谱' },
 ] as const
 </script>
 
@@ -64,7 +64,7 @@ const links = [
   z-index: var(--z-nav);
   height: var(--header-h);
   border-bottom: 1px solid var(--color-border);
-  background: rgb(248 241 230 / 88%);
+  background: var(--color-header);
   backdrop-filter: blur(18px);
 }
 
@@ -105,7 +105,10 @@ const links = [
 }
 
 .app-header-link {
-  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-full);
   color: var(--color-muted-foreground);
   font-size: var(--fs-sm);

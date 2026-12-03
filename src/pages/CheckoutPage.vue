@@ -13,6 +13,8 @@ import { useOrderStore } from '@/stores/order'
 import { useUiStore } from '@/stores/ui'
 import { useUserStore } from '@/stores/user'
 import { optionSummary } from '@/utils/options'
+import AppButton from '@/components/ui/AppButton.vue'
+import type { VirtualPayMethod } from '@/types'
 
 const router = useRouter()
 const cart = useCartStore()
@@ -40,11 +42,14 @@ function selectAddress(id: string): void {
   ui.closeAddressPicker()
 }
 
-function onPaid(): void {
-  const order = orderStore.placeOrder(note.value)
-  ui.closePaySheet()
-  if (!order) return
-  void router.replace({ name: 'track', params: { orderId: order.id } })
+async function onPaid(method: VirtualPayMethod): Promise<void> {
+  const order = orderStore.placeOrder(note.value, method)
+  if (!order) { ui.closePaySheet(); return }
+  try {
+    await router.replace({ name: 'track', params: { orderId: order.id } })
+  } finally {
+    ui.closePaySheet()
+  }
 }
 </script>
 
@@ -59,7 +64,8 @@ function onPaid(): void {
       title="没有待结算的餐品"
       hint="购物车空了，回首页重新点一份模拟外卖。"
     />
-    <template v-else>
+    <div v-else class="checkout-grid">
+      <div class="checkout-content">
       <AddressBar
         :label="user.address?.label ?? '选择地址'"
         :detail="user.address?.detail ?? '请先选择收货地址'"
@@ -79,6 +85,9 @@ function onPaid(): void {
         备注
         <textarea v-model="note" maxlength="80" rows="2" placeholder="口味、放门口…（模拟）" />
       </label>
+      </div>
+      <aside class="checkout-summary" aria-label="费用与支付">
+      <h2>费用明细</h2>
       <FeeBreakdown
         class="fees"
         :subtotal-fen="cart.subtotalFen"
@@ -86,18 +95,19 @@ function onPaid(): void {
         :packing-fee-fen="cart.packingFeeFen"
         :total-fen="cart.totalFen"
       />
-      <button
-        type="button"
+      <AppButton
+        block
         class="pay"
         :disabled="!user.address || !cart.minOrderMet"
         @click="ui.openPaySheet()"
       >
         去虚拟支付
-      </button>
+      </AppButton>
       <p v-if="!user.address" class="legal">请先选择收货地址，再进行虚拟支付。</p>
       <p v-else-if="!cart.minOrderMet" class="legal">还没到起送价，补一点再支付。</p>
-      <p v-else class="legal">模拟支付不会扣款，食物也不会真的送到。</p>
-    </template>
+      <p v-else class="legal">仅模拟支付，不会扣款或生成外部订单。</p>
+      </aside>
+    </div>
     <AddressPicker
       :open="ui.addressPickerOpen"
       :addresses="addresses"
@@ -132,7 +142,7 @@ function onPaid(): void {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
@@ -159,7 +169,7 @@ function onPaid(): void {
 .lines small {
   display: block;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .note {
@@ -194,18 +204,29 @@ function onPaid(): void {
   border: 0;
   border-radius: 999px;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-primary);
   font-weight: 700;
 }
 
-.pay:disabled {
-  opacity: 0.45;
-}
+
 
 .legal {
   margin: var(--space-3) var(--space-4) 0;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   text-align: center;
 }
+
+.checkout-grid { display: grid; gap: var(--space-6); padding: var(--space-4); }
+.checkout-content, .checkout-summary { min-width: 0; }
+.checkout-content :deep(.address-bar) { padding: var(--space-4) 0; }
+.lines { margin: var(--space-4) 0 var(--space-5); }
+.lines li { grid-template-columns: minmax(0, 1fr) auto auto; font-size: var(--fs-md); }
+.note { margin: 0; }
+.checkout-summary h2 { margin: 0 0 var(--space-3); font-size: var(--fs-lg); }
+.fees { margin: 0; }
+.pay { width: 100%; margin: var(--space-4) 0 0; }
+.legal { margin-inline: 0; line-height: var(--lh-body); }
+@media (min-width: 768px) { .checkout-grid { grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-7); align-items: start; }.checkout-summary { position: sticky; top: calc(var(--header-h) + var(--space-6)); } }
+
 </style>

@@ -50,7 +50,7 @@ defineProps<{
 .card p {
   margin: 4px 0 0;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .wait {

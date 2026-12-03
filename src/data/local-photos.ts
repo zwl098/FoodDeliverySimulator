@@ -1,0 +1,26 @@
+// Existing catalog photography cached for reliable local rendering.
+export const LOCAL_PHOTOS: Record<string, string> = {
+  "photo-1557872943-16a5ac26437e": "images/photo-1557872943-16a5ac26437e.webp",
+  "photo-1555939594-58d7cb561ad1": "images/photo-1555939594-58d7cb561ad1.webp",
+  "photo-1563805042-7684c019e1cb": "images/photo-1563805042-7684c019e1cb.webp",
+  "photo-1550547660-d9450f859349": "images/photo-1550547660-d9450f859349.webp",
+  "photo-1591814468924-caf88d1232e1": "images/photo-1591814468924-caf88d1232e1.webp",
+  "photo-1579871494447-9811cf80d66c": "images/photo-1579871494447-9811cf80d66c.webp",
+  "photo-1496116218417-1a781b1c416c": "images/photo-1496116218417-1a781b1c416c.webp",
+  "photo-1585032226651-759b368d7246": "images/photo-1585032226651-759b368d7246.webp",
+  "photo-1569718212165-3a8278d5f624": "images/photo-1569718212165-3a8278d5f624.webp",
+  "photo-1534422298391-e4f8c172dddb": "images/photo-1534422298391-e4f8c172dddb.webp",
+  "photo-1603133872878-684f208fb84b": "images/photo-1603133872878-684f208fb84b.webp",
+  "photo-1578985545062-69928b1d9587": "images/photo-1578985545062-69928b1d9587.webp",
+  "photo-1579584425555-c3ce17fd4351": "images/photo-1579584425555-c3ce17fd4351.webp",
+  "photo-1583623025817-d180a2221d0a": "images/photo-1583623025817-d180a2221d0a.webp",
+  "photo-1471943311424-646960669fbc": "images/photo-1471943311424-646960669fbc.webp",
+  "photo-1573080496219-bb080dd4f877": "images/photo-1573080496219-bb080dd4f877.webp",
+  "photo-1500648767791-00dcc994a43e": "images/photo-1500648767791-00dcc994a43e.webp",
+  "photo-1629203851122-3726ecdf080e": "images/photo-1629203851122-3726ecdf080e.webp",
+  "photo-1512058564366-18510be2db19": "images/photo-1512058564366-18510be2db19.webp",
+  "photo-1507003211169-0a1dd7228f2d": "images/photo-1507003211169-0a1dd7228f2d.webp",
+  "photo-1438761681033-6461ffad8d80": "images/photo-1438761681033-6461ffad8d80.webp",
+  "photo-1617093727343-374698b1b08d": "images/photo-1617093727343-374698b1b08d.webp",
+  "photo-1572490122747-3968b75cc699": "images/photo-1572490122747-3968b75cc699.webp"
+}

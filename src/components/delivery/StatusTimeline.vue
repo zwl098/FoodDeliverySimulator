@@ -45,7 +45,7 @@ defineProps<{
 }
 
 .timeline li.is-now {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-weight: 700;
 }
 

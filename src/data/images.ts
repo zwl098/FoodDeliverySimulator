@@ -1,3 +1,5 @@
+import { LOCAL_PHOTOS } from './local-photos'
+
 const DEFAULT_PHOTO = 'photo-1504674900247-0877df9cc836'
 
 const PHOTOS: Record<string, string> = {
@@ -6,7 +8,7 @@ const PHOTOS: Record<string, string> = {
   'cover-grill': 'photo-1555939594-58d7cb561ad1',
   'cover-sushi': 'photo-1579871494447-9811cf80d66c',
   'cover-sweet': 'photo-1563805042-7684c019e1cb',
-  'cover-burger': 'photo-1568901345627-9c1670c7695e',
+  'cover-burger': 'photo-1550547660-d9450f859349',
   'food-ramen': 'photo-1591814468924-caf88d1232e1',
   'food-dan-dan': 'photo-1585032226651-759b368d7246',
   'food-wonton': 'photo-1569718212165-3a8278d5f624',
@@ -20,7 +22,7 @@ const PHOTOS: Record<string, string> = {
   'food-mango': 'photo-1471943311424-646960669fbc',
   'food-burger': 'photo-1550547660-d9450f859349',
   'food-fries': 'photo-1573080496219-bb080dd4f877',
-  'food-milk-tea': 'photo-1558857563-b371033573b8',
+  'food-milk-tea': 'photo-1572490122747-3968b75cc699',
   'food-cola': 'photo-1629203851122-3726ecdf080e',
   'avatar-1': 'photo-1507003211169-0a1dd7228f2d',
   'avatar-2': 'photo-1500648767791-00dcc994a43e',
@@ -32,5 +34,7 @@ const PHOTOS: Record<string, string> = {
 
 export function imageUrl(imageId: string, width = 800): string {
   const photo = PHOTOS[imageId] ?? DEFAULT_PHOTO
+  const local = LOCAL_PHOTOS[photo]
+  if (local) return import.meta.env.BASE_URL + local
   return `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=${width}&q=80`
 }

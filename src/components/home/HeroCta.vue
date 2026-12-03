@@ -5,7 +5,7 @@ import { RouterLink } from 'vue-router'
 <template>
   <RouterLink to="/recipes" class="hero">
     <p class="kicker">今日想自己做？</p>
-    <p class="title">去看三道模拟食谱</p>
+    <p class="title">去看三道家常食谱</p>
   </RouterLink>
 </template>
 
@@ -22,8 +22,8 @@ import { RouterLink } from 'vue-router'
 
 .kicker {
   margin: 0;
-  color: var(--color-accent);
-  font-size: 12px;
+  color: var(--color-accent-text);
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 

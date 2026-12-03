@@ -14,7 +14,7 @@ import type {
   VirtualPayMethod,
   VirtualPayment,
 } from '@/types'
-import { isDeliveryStatus, isTerminalStage, nextStage } from '@/utils/delivery'
+import { isDeliveryStatus, isTerminalStage, nextStage, stageIndex } from '@/utils/delivery'
 import { createId } from '@/utils/id'
 import { isRecord, readJson, writeJson } from '@/utils/storage'
 import type { DeliverySimulationFrame } from '@/simulation/delivery'
@@ -235,7 +235,7 @@ export const useOrderStore = defineStore('order', () => {
     if (prevStatus !== frame.status) {
       order.delivery.statusStartedAt = Date.now()
     }
-    if (frame.status === 'DRIVER_PICKING_UP' && !order.delivery.driverId) {
+    if (stageIndex(frame.status) >= stageIndex('DRIVER_PICKING_UP') && !order.delivery.driverId) {
       order.delivery.driverId = pickDriverId(order.id)
     }
   }

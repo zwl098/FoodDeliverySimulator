@@ -71,29 +71,29 @@ const emit = defineEmits<{
   margin: 4px 0 0;
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.4;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
 .meta {
-  margin: 6px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .price {
-  margin: 6px 0 0;
-  color: var(--color-accent);
+  margin: var(--space-2) 0 0;
+  color: var(--color-accent-text);
   font-size: 15px;
   font-weight: 700;
 }
 
 .origin {
-  margin-left: 6px;
+  margin-left: var(--space-2);
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: 400;
   text-decoration: line-through;
 }
@@ -105,7 +105,7 @@ const emit = defineEmits<{
   border: 0;
   border-radius: 999px;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-primary);
   font-size: 22px;
   line-height: 1;
 }

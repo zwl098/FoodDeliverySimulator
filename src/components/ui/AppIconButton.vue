@@ -56,7 +56,7 @@ withDefaults(
 }
 
 .app-icon-btn.is-ghost:hover:not(:disabled) {
-  background: rgb(26 20 16 / 6%);
+  background: var(--color-hover);
 }
 
 .app-icon-btn.is-soft {

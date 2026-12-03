@@ -13,7 +13,7 @@ const emit = defineEmits<{
 
 function toggle(choiceId: string): void {
   if (props.group.max <= 1) {
-    emit('update:selectedIds', [choiceId])
+    emit('update:selectedIds', props.group.min === 0 && props.selectedIds.includes(choiceId) ? [] : [choiceId])
     return
   }
   const has = props.selectedIds.includes(choiceId)
@@ -42,6 +42,8 @@ function toggle(choiceId: string): void {
         type="button"
         class="choice"
         :class="{ 'is-on': selectedIds.includes(choice.id) }"
+        :aria-pressed="selectedIds.includes(choice.id)"
+        :disabled="group.max > 1 && selectedIds.length >= group.max && !selectedIds.includes(choice.id)"
         @click="toggle(choice.id)"
       >
         <span>{{ choice.name }}</span>
@@ -65,9 +67,9 @@ legend {
 }
 
 .hint {
-  margin-left: 6px;
+  margin-left: var(--space-2);
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: 400;
 }
 
@@ -80,7 +82,7 @@ legend {
 .choice {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   min-height: 44px;
   padding: 0 var(--space-3);
   border: 1px solid var(--color-border);
@@ -90,13 +92,13 @@ legend {
 }
 
 .choice.is-on {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-text);
   background: var(--color-accent-soft);
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-weight: 600;
 }
 
 .extra {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 </style>

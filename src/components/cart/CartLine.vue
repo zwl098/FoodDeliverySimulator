@@ -50,12 +50,12 @@ const emit = defineEmits<{
 .summary {
   margin: 4px 0 0;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .price {
   margin: 8px 0 0;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-weight: 700;
 }
 
@@ -72,6 +72,9 @@ const emit = defineEmits<{
   border: 0;
   background: transparent;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
+
+.remove { min-width: 44px; padding-inline: var(--space-2); }
+
 </style>

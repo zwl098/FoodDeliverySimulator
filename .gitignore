@@ -59,4 +59,5 @@ Desktop.ini
 !.cursor/skills/**
 
 # uni-app 残留（没有就删掉这行）
-unpackage/
+unpackage/ 
+.hallmark

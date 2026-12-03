@@ -17,7 +17,7 @@ const list = computed(() => restaurantsByCategory(categoryId.value))
     <header class="head">
       <RouterLink to="/" class="back">返回首页</RouterLink>
       <h1>{{ category?.name ?? '分类' }}</h1>
-      <p v-if="category">{{ category.emoji }} 附近可点的店</p>
+      <p v-if="category">附近可点的店</p>
     </header>
     <EmptyState
       v-if="!category"
@@ -29,7 +29,7 @@ const list = computed(() => restaurantsByCategory(categoryId.value))
       title="暂时没有餐厅"
       hint="这个分类还没有入驻的店。"
     />
-    <ul v-else class="list">
+    <ul v-else class="list restaurant-grid">
       <li v-for="item in list" :key="item.id">
         <RestaurantCard :restaurant="item" />
       </li>
@@ -51,7 +51,7 @@ const list = computed(() => restaurantsByCategory(categoryId.value))
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
@@ -70,4 +70,9 @@ const list = computed(() => restaurantsByCategory(categoryId.value))
   padding: 0;
   list-style: none;
 }
+
+.list { grid-template-columns: inherit; }
+@media (min-width: 768px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
 </style>

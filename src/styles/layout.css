@@ -9,6 +9,8 @@
 .app-main {
   flex: 1;
   width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
   min-height: 0;
   padding-top: var(--header-h);
 }
@@ -26,9 +28,18 @@
 }
 
 @media (min-width: 768px) {
+  .app-main { padding-inline: var(--space-4); }
   .app-main.has-tab,
   .app-main.has-dock,
   .app-main.has-tab.has-dock {
     padding-bottom: 0;
   }
 }
+
+.restaurant-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.restaurant-grid > li { min-width: 0; }
+.app-footer { width: 100%; max-width: var(--page-max); margin-inline: auto; padding: var(--space-5) var(--spacing-page); color: var(--color-text-muted); font-size: var(--fs-sm); }
+.app-footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-muted); }
+@media (max-width: 767px) { .app-footer { padding-bottom: calc(var(--tab-h) + var(--dock-h) + var(--space-5)); } }
+@media (min-width: 768px) { .restaurant-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .restaurant-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

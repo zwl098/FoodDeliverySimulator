@@ -25,7 +25,7 @@ defineProps<{
         <span>配送 <Price :fen="restaurant.deliveryFeeFen" compact /></span>
         <span>{{ restaurant.etaMin }}–{{ restaurant.etaMax }}分钟</span>
       </p>
-      <p v-if="restaurant.tags.length" class="tags">{{ restaurant.tags.join(' · ') }}</p>
+      <p v-if="restaurant.tags.length" class="tags">{{ restaurant.tags.join(' / ') }}</p>
     </div>
   </RouterLink>
 </template>
@@ -66,22 +66,26 @@ defineProps<{
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin: 6px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .rating {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-weight: 700;
 }
 
 .tags {
-  margin: 6px 0 0;
+  margin: var(--space-2) 0 0;
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.card { height: 100%; border: 1px solid var(--color-border); box-shadow: none; transition: border-color var(--duration-fast) var(--ease-out); }
+.card:hover { border-color: var(--color-border-strong); }
+
 </style>

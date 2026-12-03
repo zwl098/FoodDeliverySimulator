@@ -121,7 +121,7 @@ const remainFen = computed(() => {
   margin-top: var(--space-4);
   border-radius: 999px;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-primary);
   font-weight: 700;
   text-decoration: none;
 }
@@ -132,7 +132,7 @@ const remainFen = computed(() => {
 }
 
 .home a {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   text-decoration: none;
 }
 </style>

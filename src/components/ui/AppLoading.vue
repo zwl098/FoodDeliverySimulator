@@ -36,7 +36,7 @@ withDefaults(
   position: absolute;
   inset: 0;
   z-index: var(--z-sheet);
-  background: rgb(248 241 230 / 78%);
+  background: var(--color-loading-overlay);
   backdrop-filter: blur(8px);
 }
 
@@ -75,6 +75,6 @@ withDefaults(
   color: var(--color-muted-foreground);
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
-  letter-spacing: 0.04em;
+  letter-spacing: normal;
 }
 </style>

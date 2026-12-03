@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import AppButton from '@/components/ui/AppButton.vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import ConfirmSheet from '@/components/common/ConfirmSheet.vue'
 import CoverImage from '@/components/common/CoverImage.vue'
@@ -76,7 +77,7 @@ function confirmReplace(): void {
   />
   <article v-else class="page">
     <div class="cover">
-      <CoverImage :image-id="food.imageId" :alt="food.name" />
+      <CoverImage :image-id="food.imageId" :alt="food.name" priority />
       <button type="button" class="back" @click="router.back()">返回</button>
     </div>
     <div class="body">
@@ -104,9 +105,9 @@ function confirmReplace(): void {
     </div>
     <footer class="bar">
       <QtyStepper v-model="quantity" />
-      <button type="button" class="cta" :disabled="!canAdd" @click="tryAdd">
-        加入购物车 · <Price :fen="lineFen" compact />
-      </button>
+      <AppButton class="cta" :disabled="!canAdd" @click="tryAdd">
+        加入购物车 <Price :fen="lineFen" compact />
+      </AppButton>
     </footer>
     <ConfirmSheet
       :open="pending !== null"
@@ -134,7 +135,7 @@ function confirmReplace(): void {
   padding: 0 var(--space-3);
   border: 0;
   border-radius: 999px;
-  background: rgb(255 255 255 / 92%);
+  background: var(--color-on-image);
   font-weight: 600;
 }
 
@@ -149,7 +150,7 @@ function confirmReplace(): void {
 }
 
 .shop a {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   text-decoration: none;
 }
 
@@ -167,7 +168,7 @@ function confirmReplace(): void {
 
 .price {
   margin: var(--space-3) 0 var(--space-5);
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-size: 20px;
   font-weight: 700;
 }
@@ -202,11 +203,21 @@ function confirmReplace(): void {
   border: 0;
   border-radius: 999px;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-primary);
   font-weight: 700;
 }
 
-.cta:disabled {
-  opacity: 0.45;
+
+
+.body { padding-bottom: var(--space-6); }
+.cover { border-radius: 0; }
+@media (min-width: 768px) {
+  .page { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; gap: var(--space-5) var(--space-7); padding: var(--space-7) var(--space-4); }
+  .cover { grid-row: 1 / span 2; height: 500px; overflow: hidden; border-radius: var(--radius-lg); position: sticky; top: calc(var(--header-h) + var(--space-6)); }
+  .body { padding: 0; }
+  .body h1 { font-size: var(--fs-2xl); }
+  .desc { max-width: 60ch; font-size: var(--fs-md); }
+  .bar { grid-column: 2; position: static; padding: var(--space-4) 0 0; background: transparent; }
 }
+
 </style>

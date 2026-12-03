@@ -52,9 +52,7 @@ function bump(delta: number): void {
   line-height: 1;
 }
 
-.btn:disabled {
-  opacity: 0.35;
-}
+.btn:disabled { background: var(--color-disabled-bg); color: var(--color-disabled-text); border-color: var(--color-disabled-border); }
 
 .value {
   min-width: 1.5rem;

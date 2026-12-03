@@ -43,10 +43,10 @@ const tabs: ReadonlyArray<{ name: string; to: string; label: string; icon: IconN
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   height: var(--nav-h);
-  padding: 6px;
-  border: 1px solid rgb(255 252 247 / 55%);
+  padding: var(--space-2);
+  border: 1px solid var(--color-tab-border);
   border-radius: var(--nav-radius);
-  background: rgb(255 252 247 / 88%);
+  background: var(--color-tab-background);
   box-shadow: var(--shadow-nav);
   backdrop-filter: blur(18px);
 }
@@ -103,6 +103,6 @@ const tabs: ReadonlyArray<{ name: string; to: string; label: string; icon: IconN
 .tab-label {
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: normal;
 }
 </style>

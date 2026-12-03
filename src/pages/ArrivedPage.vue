@@ -1,16 +1,22 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { computed, watchEffect } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import EmptyState from '@/components/common/EmptyState.vue'
 import { getRestaurant } from '@/data'
 import { useOrderStore } from '@/stores/order'
 
 const route = useRoute()
+const router = useRouter()
 const orderStore = useOrderStore()
 const order = computed(() => orderStore.getById(String(route.params.orderId)))
 const restaurantName = computed(() =>
   order.value ? getRestaurant(order.value.restaurantId)?.name ?? '餐厅' : '',
 )
+watchEffect(() => {
+  if (order.value && order.value.delivery.status !== 'DELIVERED') {
+    void router.replace({ name: 'track', params: { orderId: order.value.id } })
+  }
+})
 </script>
 
 <template>
@@ -19,9 +25,9 @@ const restaurantName = computed(() =>
     title="找不到这笔订单"
     hint="它可能只存在于某次未保存的模拟里。"
   />
-  <article v-else class="page">
-    <p class="kicker">配送完成（模拟）</p>
+  <article v-else-if="order.delivery.status === 'DELIVERED'" class="page">
     <h1>食物实际上不会送到</h1>
+    <p class="receipt">订单编号 {{ order.id }}</p>
     <p class="lead">
       「{{ restaurantName }}」的订单状态已经变成已送达。没有骑手按门铃，也没有一份热餐出现在门口——这是一场完整的外卖体验模拟。
     </p>
@@ -42,12 +48,12 @@ const restaurantName = computed(() =>
   padding: var(--space-6) var(--space-4);
 }
 
-.kicker {
+.receipt {
   margin: 0;
-  color: var(--color-accent);
-  font-size: 12px;
+  color: var(--color-accent-text);
+  font-size: var(--fs-sm);
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: normal;
 }
 
 .page h1 {
@@ -71,7 +77,7 @@ const restaurantName = computed(() =>
   margin-top: var(--space-6);
   border-radius: 999px;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-primary);
   font-weight: 700;
   text-decoration: none;
 }
@@ -83,7 +89,12 @@ const restaurantName = computed(() =>
 }
 
 .links a {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   text-decoration: none;
 }
+
+.page { max-width: 70ch; margin-inline: auto; }
+.receipt { letter-spacing: normal; }
+.links a { display: inline-flex; min-height: 44px; align-items: center; padding-inline: var(--space-2); }
+
 </style>

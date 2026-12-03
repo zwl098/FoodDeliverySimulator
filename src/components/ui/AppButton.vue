@@ -77,7 +77,7 @@ withDefaults(
 .app-btn.is-primary {
   background: var(--button-bg);
   color: var(--button-fg);
-  box-shadow: 0 8px 18px rgb(217 44 26 / 22%);
+  box-shadow: var(--shadow-xs);
 }
 
 .app-btn.is-primary:hover:not(:disabled) {
@@ -128,7 +128,7 @@ withDefaults(
 }
 
 .app-btn.is-ghost:hover:not(:disabled) {
-  background: rgb(26 20 16 / 5%);
+  background: var(--color-hover);
 }
 
 .app-btn:hover:not(:disabled) {
@@ -140,7 +140,10 @@ withDefaults(
 }
 
 .app-btn:disabled {
-  opacity: 0.45;
+  background: var(--color-disabled-bg);
+  color: var(--color-disabled-text);
+  border-color: var(--color-disabled-border);
+  box-shadow: none;
 }
 
 .app-btn-inner {
@@ -157,7 +160,7 @@ withDefaults(
   position: absolute;
   width: 18px;
   height: 18px;
-  border: 2px solid rgb(255 252 247 / 35%);
+  border: 2px solid var(--color-spinner-track);
   border-top-color: currentColor;
   border-radius: 999px;
   animation: fds-spin 0.7s linear infinite;
@@ -166,7 +169,7 @@ withDefaults(
 .app-btn.is-soft .app-btn-spin,
 .app-btn.is-outline .app-btn-spin,
 .app-btn.is-ghost .app-btn-spin {
-  border-color: rgb(217 44 26 / 18%);
+  border-color: var(--color-marker-halo);
   border-top-color: var(--color-primary);
 }
 </style>

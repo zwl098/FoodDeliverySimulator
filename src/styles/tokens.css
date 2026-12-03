@@ -136,6 +136,25 @@
   --color-on-secondary: var(--paper-0);
 
   --color-accent: var(--tomato-500);
+  --color-accent-text: var(--tomato-600);
+  --color-overlay: rgb(26 20 16 / 42%);
+  --color-hover: rgb(26 20 16 / 5%);
+  --color-loading-overlay: rgb(248 241 230 / 90%);
+  --color-on-dark-muted: rgb(255 252 247 / 80%);
+  --color-spinner-track: rgb(255 252 247 / 35%);
+  --color-tab-border: rgb(255 252 247 / 55%);
+  --color-tab-background: rgb(255 252 247 / 96%);
+  --color-header: rgb(248 241 230 / 96%);
+  --color-disabled-bg: var(--ink-100);
+  --color-disabled-text: var(--ink-500);
+  --color-disabled-border: var(--ink-200);
+  --color-map-ground: var(--paper-100);
+  --color-map-block: var(--paper-200);
+  --color-map-road: var(--paper-0);
+  --color-map-park: var(--sage-100);
+  --color-map-river: var(--sage-200);
+  --color-marker-halo: rgb(217 44 26 / 14%);
+  --color-on-image: rgb(255 252 247 / 96%);
   --color-accent-soft: var(--tomato-50);
   --color-highlight: var(--honey-400);
   --color-highlight-soft: var(--honey-50);
@@ -164,7 +183,7 @@
   --spacing-section: var(--space-7);
   --spacing-stack: var(--space-4);
 
-  --shadow-card: var(--shadow-md);
+  --shadow-card: var(--shadow-sm);
   --shadow-float: var(--shadow-lg);
 
   /* ------------------------------------------------------------------ */

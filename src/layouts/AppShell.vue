@@ -27,6 +27,7 @@ const showDock = computed(() =>
     <main class="app-main" :class="{ 'has-tab': showTabBar, 'has-dock': showDock }">
       <RouterView />
     </main>
+    <footer class="app-footer"><RouterLink to="/about">关于与体验说明</RouterLink></footer>
     <CartDock
       v-if="showDock"
       :item-count="cart.itemCount"

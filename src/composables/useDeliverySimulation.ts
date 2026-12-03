@@ -13,6 +13,7 @@ export function useDeliverySimulation() {
   const orderStore = useOrderStore()
   const engines = new Map<string, DeliverySimulationEngine>()
   let raf = 0
+  let lastPersistAt = 0
 
   function stop(): void {
     if (raf === 0) return
@@ -52,6 +53,7 @@ export function useDeliverySimulation() {
       const frame = engine.tick(now)
       orderStore.applySimulationFrame(order.id, frame)
     }
+    if (now - lastPersistAt >= 1500) { orderStore.persist(); lastPersistAt = now }
   }
 
   function loop(now: number): void {
@@ -136,7 +138,15 @@ export function useDeliverySimulation() {
     { immediate: true },
   )
 
+  function persistOnHide(): void {
+    if (document.visibilityState === 'hidden') orderStore.persist()
+  }
+  window.addEventListener('pagehide', orderStore.persist)
+  document.addEventListener('visibilitychange', persistOnHide)
+
   onUnmounted(() => {
+    window.removeEventListener('pagehide', orderStore.persist)
+    document.removeEventListener('visibilitychange', persistOnHide)
     stop()
     orderStore.persist()
     engines.clear()

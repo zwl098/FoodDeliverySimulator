@@ -107,6 +107,8 @@ export interface Recipe {
   summary: string
   imageId: string
   minutes: number
+  ingredients: string[]
+  steps: string[]
   /** Food.id[] */
   foodIds: string[]
 }

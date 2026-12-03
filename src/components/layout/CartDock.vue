@@ -80,7 +80,7 @@ defineProps<{
 }
 
 .hint {
-  color: rgb(255 255 255 / 64%);
+  color: var(--color-on-dark-muted);
   font-size: 11px;
 }
 

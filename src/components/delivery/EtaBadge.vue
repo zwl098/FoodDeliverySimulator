@@ -17,7 +17,7 @@ defineProps<{
   padding: 0 var(--space-3);
   border-radius: 999px;
   background: var(--color-accent-soft);
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-size: 13px;
   font-weight: 700;
 }

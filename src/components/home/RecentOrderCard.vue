@@ -57,14 +57,14 @@ defineProps<{
 .name {
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .go {
-  color: var(--color-accent);
-  font-size: 12px;
+  color: var(--color-accent-text);
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 </style>

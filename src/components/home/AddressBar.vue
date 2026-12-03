@@ -35,10 +35,10 @@ const emit = defineEmits<{
 
 .badge {
   flex: none;
-  padding: 2px 6px;
+  padding: var(--space-1) var(--space-2);
   border-radius: 999px;
   background: var(--color-accent-soft);
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-size: 11px;
   font-weight: 600;
 }
@@ -59,15 +59,15 @@ const emit = defineEmits<{
 .detail {
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .chevron {
   flex: none;
-  color: var(--color-accent);
-  font-size: 12px;
+  color: var(--color-accent-text);
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 </style>
