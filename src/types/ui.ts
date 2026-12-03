@@ -4,3 +4,5 @@ export interface MapMarker {
   x: number
   y: number
 }
+
+export interface CartFeedbackState { id: number; imageId: string; x: number; y: number }

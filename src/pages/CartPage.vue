@@ -8,8 +8,11 @@ import { getFood } from '@/data'
 import { useCartStore } from '@/stores/cart'
 import { formatFenCompact } from '@/utils/money'
 import { optionSummary } from '@/utils/options'
+import CouponControl from '@/components/coupon/CouponControl.vue'
+import { usePricing } from '@/composables/usePricing'
 
 const cart = useCartStore()
+const { quote } = usePricing()
 
 const rows = computed(() =>
   cart.lines.map((line) => {
@@ -52,13 +55,7 @@ const remainFen = computed(() => {
           @remove="cart.removeLine(row.line.id)"
         />
       </div>
-      <FeeBreakdown
-        class="fees"
-        :subtotal-fen="cart.subtotalFen"
-        :delivery-fee-fen="cart.deliveryFeeFen"
-        :packing-fee-fen="cart.packingFeeFen"
-        :total-fen="cart.totalFen"
-      />
+      <CouponControl /><FeeBreakdown class="fees" v-bind="quote" />
       <p v-if="!cart.minOrderMet" class="tip">
         还差 {{ formatFenCompact(remainFen) }} 起送
       </p>

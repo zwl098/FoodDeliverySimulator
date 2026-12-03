@@ -23,6 +23,7 @@ function close(): void { if (!processing.value) emit('close') }
 function pay(): void {
   if (processing.value) return
   processing.value = true
+  if (props.totalFen === 0) { emit('paid', 'free'); return }
   clearTimer()
   timer = window.setTimeout(() => {
     timer = 0
@@ -35,17 +36,17 @@ onUnmounted(clearTimer)
 
 <template>
   <AppDialog :open="open" :labelled-by="titleId" :busy="processing" @close="close">
-    <h2 :id="titleId">虚拟支付</h2>
-    <p class="hint">不会产生真实扣款，也不会生成外部订单。</p>
+    <h2 :id="titleId">{{ totalFen === 0 ? '0 元确认下单' : '虚拟支付' }}</h2>
+    <p class="hint">{{ totalFen === 0 ? '本单优惠已抵完全部费用，无需支付。' : '不会产生真实扣款，也不会生成外部订单。' }}</p>
     <p class="amount"><Price :fen="totalFen" /></p>
-    <ul class="methods" aria-label="支付方式">
+    <ul v-if="totalFen > 0" class="methods" aria-label="支付方式">
       <li v-for="item in methods" :key="item.id">
         <button type="button" class="method" :class="{ 'is-on': methodId === item.id }" :aria-pressed="methodId === item.id" :disabled="processing" @click="methodId = item.id">
           {{ item.label }}<AppIcon v-if="methodId === item.id" name="check" :size="20" />
         </button>
       </li>
     </ul>
-    <AppButton class="pay" block :loading="processing" @click="pay">{{ processing ? '正在模拟支付…' : '确认支付' }}</AppButton>
+    <AppButton class="pay" block :loading="processing" @click="pay">{{ processing ? '正在确认…' : totalFen === 0 ? '0 元确认下单' : '确认支付' }}</AppButton>
     <AppButton class="cancel" variant="ghost" block :disabled="processing" @click="close">取消</AppButton>
   </AppDialog>
 </template>

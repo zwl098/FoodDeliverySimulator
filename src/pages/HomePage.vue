@@ -9,9 +9,12 @@ import RestaurantCard from '@/components/home/RestaurantCard.vue'
 import SearchEntry from '@/components/home/SearchEntry.vue'
 import { addresses, categories, getRestaurant, restaurants, STAGE_CONFIG } from '@/data'
 import { useOrderStore } from '@/stores/order'
+import { useCouponStore } from '@/stores/coupon'
+import CouponEntry from '@/components/coupon/CouponEntry.vue'
 import { useUiStore } from '@/stores/ui'
 import { useUserStore } from '@/stores/user'
 
+const coupons = useCouponStore()
 const user = useUserStore()
 const ui = useUiStore()
 const orderStore = useOrderStore()
@@ -42,7 +45,7 @@ function selectAddress(id: string): void {
       :detail="user.address?.detail ?? '请先选择收货地址'"
       @open="ui.openAddressPicker()"
     />
-    <SearchEntry />
+    <SearchEntry /><CouponEntry :unused-count="coupons.unusedCount" :newcomer-claimed="coupons.newcomerClaimed" />
     <RecentOrderCard
       v-if="inFlight"
       :order-id="inFlight.id"

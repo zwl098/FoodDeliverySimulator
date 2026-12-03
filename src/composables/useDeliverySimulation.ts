@@ -1,156 +1,129 @@
-import { onUnmounted, watch } from 'vue'
+import { inject, onUnmounted, watch, type InjectionKey } from 'vue'
 import { createStandardDeliveryConfig, DeliverySimulationEngine } from '@/simulation/delivery'
+import { restoredElapsed } from '@/simulation/delivery/clock'
 import type { DeliverySimulationFrame } from '@/simulation/delivery'
 import { useOrderStore } from '@/stores/order'
-import { isTerminalStage } from '@/utils/delivery'
+import { useUserStore } from '@/stores/user'
+import { playFeedbackSound } from '@/utils/sound'
 
-/**
- * Single RAF clock for in-flight deliveries.
- * Engine has no timers; this composable is the only ticker.
- * Unmount cancels RAF so nothing continues in the background.
- */
-export function useDeliverySimulation() {
-  const orderStore = useOrderStore()
+export interface DeliveryControls {
+  pause(orderId: string): DeliverySimulationFrame | null
+  resume(orderId: string): DeliverySimulationFrame | null
+  reset(orderId: string): DeliverySimulationFrame | null
+  restart(orderId: string): DeliverySimulationFrame | null
+  setSpeed(orderId: string, speed: number): DeliverySimulationFrame | null
+  peek(orderId: string): DeliverySimulationFrame | null
+}
+export const deliveryControlsKey: InjectionKey<DeliveryControls> = Symbol('delivery-controls')
+export function useDeliveryControls(): DeliveryControls {
+  const controls = inject(deliveryControlsKey)
+  if (!controls) throw new Error('Delivery controls must be provided by App')
+  return controls
+}
+/** The only delivery RAF loop. The engine uses epoch samples so suspended pages catch up. */
+export function useDeliverySimulation(): DeliveryControls {
+  const orders = useOrderStore()
+  const user = useUserStore()
   const engines = new Map<string, DeliverySimulationEngine>()
   let raf = 0
   let lastPersistAt = 0
-
-  function stop(): void {
-    if (raf === 0) return
-    window.cancelAnimationFrame(raf)
-    raf = 0
-  }
-
+  let lastStepAt = Date.now()
+  function stop(): void { if (raf) window.cancelAnimationFrame(raf); raf = 0 }
   function engineFor(orderId: string): DeliverySimulationEngine | null {
-    const order = orderStore.getById(orderId)
+    const order = orders.getById(orderId)
     if (!order) return null
     const existing = engines.get(orderId)
     if (existing) return existing
-    const engine = new DeliverySimulationEngine(
-      createStandardDeliveryConfig(order.delivery.clock.speed),
-      {
-        elapsedMs: order.delivery.clock.elapsedMs,
-        speed: order.delivery.clock.speed,
-        paused: order.delivery.clock.paused,
-      },
-    )
+    const config = createStandardDeliveryConfig(order.delivery.clock.speed)
+    const total = config.stages.reduce((sum, stage) => sum + stage.durationMs, 0)
+    const now = Date.now()
+    const engine = new DeliverySimulationEngine(config, {
+      elapsedMs: restoredElapsed(order.delivery.clock, now, total), speed: order.delivery.clock.speed, paused: order.delivery.clock.paused,
+    })
     engines.set(orderId, engine)
+    orders.applySimulationFrame(orderId, engine.tick(now), now)
     return engine
   }
-
-  function prune(): void {
-    const live = new Set(orderStore.inFlightOrders.map((item) => item.id))
-    for (const orderId of [...engines.keys()]) {
-      if (!live.has(orderId)) engines.delete(orderId)
-    }
-  }
-
-  function step(now: number): void {
-    prune()
-    for (const order of orderStore.inFlightOrders) {
+  function step(now: number, announce = true): void {
+    const live = new Set(orders.inFlightOrders.map(order => order.id))
+    for (const id of engines.keys()) if (!live.has(id)) engines.delete(id)
+    for (const order of [...orders.inFlightOrders]) {
+      const before = order.delivery.status
       const engine = engineFor(order.id)
       if (!engine) continue
       const frame = engine.tick(now)
-      orderStore.applySimulationFrame(order.id, frame)
+      orders.applySimulationFrame(order.id, frame, now)
+      if (announce && now - lastStepAt < 5000 && before !== frame.status) {
+        if (frame.status === 'NEARBY') playFeedbackSound('nearby', user.preferences.soundEnabled)
+        if (frame.status === 'DELIVERED') playFeedbackSound('delivered', user.preferences.soundEnabled)
+      }
     }
-    if (now - lastPersistAt >= 1500) { orderStore.persist(); lastPersistAt = now }
+    lastStepAt = now
+    if (now - lastPersistAt >= 1500) { orders.persist(); lastPersistAt = now }
   }
-
-  function loop(now: number): void {
-    raf = window.requestAnimationFrame(loop)
-    step(now)
+  function loop(): void {
+    step(Date.now())
+    if (orders.inFlightOrders.some(order => !order.delivery.clock.paused)) raf = window.requestAnimationFrame(loop)
+    else raf = 0
   }
-
-  function start(): void {
-    if (raf !== 0) return
-    raf = window.requestAnimationFrame(loop)
+  function start(): void { if (!raf && orders.inFlightOrders.some(order => !order.delivery.clock.paused)) raf = window.requestAnimationFrame(loop) }
+  function apply(orderId: string, frame: DeliverySimulationFrame): DeliverySimulationFrame {
+    orders.applySimulationFrame(orderId, frame)
+    orders.persist()
+    return frame
   }
-
-  function apply(orderId: string, frame: DeliverySimulationFrame): void {
-    orderStore.applySimulationFrame(orderId, frame)
-    orderStore.persist()
-  }
-
   function pause(orderId: string): DeliverySimulationFrame | null {
     const engine = engineFor(orderId)
     if (!engine) return null
-    const frame = engine.pause()
-    apply(orderId, frame)
-    return frame
+    engine.tick(Date.now())
+    return apply(orderId, engine.pause())
   }
-
   function resume(orderId: string): DeliverySimulationFrame | null {
     const engine = engineFor(orderId)
     if (!engine) return null
-    const frame = engine.resume()
-    apply(orderId, frame)
+    const frame = apply(orderId, engine.resume())
     start()
     return frame
   }
-
   function reset(orderId: string): DeliverySimulationFrame | null {
     const engine = engineFor(orderId)
     if (!engine) return null
-    const order = orderStore.getById(orderId)
+    const order = orders.getById(orderId)
     if (order) order.delivery.driverId = null
-    const frame = engine.reset()
-    apply(orderId, frame)
-    return frame
+    return apply(orderId, engine.reset())
   }
-
   function restart(orderId: string): DeliverySimulationFrame | null {
-    const engine = engineFor(orderId)
-    if (!engine) return null
-    const order = orderStore.getById(orderId)
-    if (order) order.delivery.driverId = null
-    const frame = engine.restart()
-    apply(orderId, frame)
-    start()
-    return frame
+    reset(orderId)
+    return resume(orderId)
   }
-
   function setSpeed(orderId: string, speed: number): DeliverySimulationFrame | null {
     const engine = engineFor(orderId)
     if (!engine) return null
-    const frame = engine.setSpeed(speed)
-    apply(orderId, frame)
+    engine.tick(Date.now())
+    const frame = apply(orderId, engine.setSpeed(speed))
+    start()
     return frame
   }
-
-  function peek(orderId: string): DeliverySimulationFrame | null {
-    return engineFor(orderId)?.peek() ?? null
+  function peek(orderId: string): DeliverySimulationFrame | null { return engineFor(orderId)?.peek() ?? null }
+  watch(() => orders.inFlightOrders.map(order => order.id + ':' + order.delivery.clock.paused).join(','), ids => {
+    if (!ids) { stop(); engines.clear(); return }
+    for (const order of [...orders.inFlightOrders]) engineFor(order.id)
+    start()
+  }, { immediate: true })
+  function persistOnLeave(): void { step(Date.now(), false); orders.persist() }
+  function onVisibility(): void {
+    step(Date.now(), false)
+    orders.persist()
+    if (document.visibilityState === 'visible') start()
   }
-
-  watch(
-    () => orderStore.inFlightOrders.map((item) => item.id).join(','),
-    (ids) => {
-      prune()
-      if (ids.length === 0) {
-        stop()
-        return
-      }
-      for (const order of orderStore.inFlightOrders) {
-        if (isTerminalStage(order.delivery.status)) continue
-        engineFor(order.id)
-      }
-      start()
-    },
-    { immediate: true },
-  )
-
-  function persistOnHide(): void {
-    if (document.visibilityState === 'hidden') orderStore.persist()
-  }
-  window.addEventListener('pagehide', orderStore.persist)
-  document.addEventListener('visibilitychange', persistOnHide)
-
+  window.addEventListener('pagehide', persistOnLeave)
+  document.addEventListener('visibilitychange', onVisibility)
   onUnmounted(() => {
-    window.removeEventListener('pagehide', orderStore.persist)
-    document.removeEventListener('visibilitychange', persistOnHide)
+    window.removeEventListener('pagehide', persistOnLeave)
+    document.removeEventListener('visibilitychange', onVisibility)
+    persistOnLeave()
     stop()
-    orderStore.persist()
     engines.clear()
   })
-
   return { pause, resume, reset, restart, setSpeed, peek }
 }

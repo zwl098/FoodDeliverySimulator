@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
 const routes: RouteRecordRaw[] = [
+  { path: '/orders/:orderId', name: 'order-detail', component: () => import('@/pages/OrderDetailPage.vue'), meta: { title: '订单详情' } },
+  { path: '/coupons', name: 'coupons', component: () => import('@/pages/CouponsPage.vue'), meta: { title: '优惠券' } },
   {
     path: '/design-system',
     name: 'design-system',

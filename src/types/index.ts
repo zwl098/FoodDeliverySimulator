@@ -29,3 +29,5 @@ export type {
   VirtualPayMethod,
   VirtualPayment,
 } from './domain'
+
+export type { CouponKind, CouponBase, FixedCoupon, PercentCoupon, DeliveryCoupon, WaiverCoupon, CouponDefinition, WalletCoupon, CouponSelection, MerchantPromotion, PricingInput, PricingQuote, DiscountSnapshot, UserPreferences } from './domain'

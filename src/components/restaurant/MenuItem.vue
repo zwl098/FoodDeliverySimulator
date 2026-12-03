@@ -9,7 +9,7 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
-  add: []
+  add: [event: MouseEvent]
 }>()
 </script>
 
@@ -31,7 +31,7 @@ const emit = defineEmits<{
         </p>
       </div>
     </RouterLink>
-    <button type="button" class="add" aria-label="加入购物车" @click="emit('add')">+</button>
+    <button type="button" class="add" aria-label="加入购物车" @click="emit('add', $event)">+</button>
   </div>
 </template>
 

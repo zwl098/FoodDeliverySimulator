@@ -11,6 +11,7 @@ import OptionGroup from '@/components/food/OptionGroup.vue'
 import { getFood, getRestaurant } from '@/data'
 import { useCartStore, type AddLineInput } from '@/stores/cart'
 import type { SelectedOption } from '@/types'
+import { useCartFeedback } from '@/composables/useCartFeedback'
 import {
   areOptionsValid,
   defaultSelections,
@@ -21,6 +22,7 @@ import {
 const route = useRoute()
 const router = useRouter()
 const cart = useCartStore()
+const feedback = useCartFeedback()
 
 const food = computed(() => getFood(String(route.params.id)))
 const restaurant = computed(() =>
@@ -52,7 +54,7 @@ function selectedIds(groupId: string): string[] {
   return selected.value.find((item) => item.groupId === groupId)?.choiceIds ?? []
 }
 
-function tryAdd(): void {
+function tryAdd(event: MouseEvent): void {
   if (!food.value || !canAdd.value) return
   const input: AddLineInput = {
     food: food.value,
@@ -60,11 +62,13 @@ function tryAdd(): void {
     selectedOptions: selected.value,
   }
   if (cart.addLine(input) === 'restaurant-conflict') pending.value = input
+  else feedback.added(food.value.imageId, event)
 }
 
 function confirmReplace(): void {
   if (!pending.value) return
   cart.clearAndAddLine(pending.value)
+  feedback.added(pending.value.food.imageId)
   pending.value = null
 }
 </script>

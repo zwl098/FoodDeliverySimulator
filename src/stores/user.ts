@@ -25,6 +25,9 @@ function loadProfile(): UserProfile {
 
 export const useUserStore = defineStore('user', () => {
   const profile = ref<UserProfile>(loadProfile())
+  const savedPreferences = readJson('preferences')
+  const preferences = ref({ soundEnabled: isRecord(savedPreferences) && savedPreferences.soundEnabled === true })
+  function setSoundEnabled(enabled: boolean): void { preferences.value.soundEnabled = enabled; writeJson('preferences', preferences.value) }
 
   const address = computed<Address | undefined>(() => getAddress(profile.value.addressId))
 
@@ -39,5 +42,5 @@ export const useUserStore = defineStore('user', () => {
 
   watch(profile, (value) => writeJson(STORAGE_KEY, value), { deep: true })
 
-  return { profile, address, setDisplayName, setAddressId }
+  return { preferences, setSoundEnabled, profile, address, setDisplayName, setAddressId }
 })

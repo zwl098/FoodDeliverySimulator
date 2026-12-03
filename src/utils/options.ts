@@ -41,6 +41,11 @@ export function defaultSelections(food: Food): SelectedFoodOption[] {
 }
 
 export function areOptionsValid(food: Food, selected: SelectedFoodOption[]): boolean {
+  const groups = new Set<string>()
+  for (const option of selected) {
+    if (groups.has(option.groupId) || !food.optionGroups.some(group => group.id === option.groupId) || new Set(option.choiceIds).size !== option.choiceIds.length) return false
+    groups.add(option.groupId)
+  }
   return food.optionGroups.every((group) => {
     const ids = selected.find((item) => item.groupId === group.id)?.choiceIds ?? []
     if (ids.length < group.min || ids.length > group.max) return false

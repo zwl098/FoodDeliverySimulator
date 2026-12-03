@@ -164,6 +164,7 @@ export interface DeliveryRoute {
 
 /** Serializable clock sampled from DeliverySimulationEngine. */
 export interface DeliverySimulationClock {
+  sampledAt?: number
   elapsedMs: number
   speed: number
   paused: boolean
@@ -182,7 +183,7 @@ export interface Delivery {
   clock: DeliverySimulationClock
 }
 
-export type VirtualPayMethod = 'wechat' | 'alipay' | 'balance'
+export type VirtualPayMethod = 'wechat' | 'alipay' | 'balance' | 'free'
 
 export interface VirtualPayment {
   method: VirtualPayMethod
@@ -190,6 +191,8 @@ export interface VirtualPayment {
 }
 
 export interface OrderItem {
+  imageId: string
+  optionSummary: string
   id: string
   foodId: string
   foodName: string
@@ -199,6 +202,9 @@ export interface OrderItem {
 }
 
 export interface Order {
+  pricingVersion: 2
+  discounts: DiscountSnapshot[]
+  totalDiscountFen: number
   id: string
   restaurantId: string
   restaurantName: string
@@ -230,3 +236,41 @@ export type OptionGroup = FoodOptionGroup
 export type SelectedOption = SelectedFoodOption
 /** @deprecated Name alias — use CartItem */
 export type CartLine = CartItem
+
+/** Coupon amounts are integer fen; a rate of 7000 means paying 70%. */
+export type CouponKind = 'fixed' | 'percent' | 'delivery' | 'waiver'
+export interface CouponBase { id: string; name: string; minSpendFen: number; restaurantId?: string }
+export interface FixedCoupon extends CouponBase { kind: 'fixed'; amountFen: number }
+export interface PercentCoupon extends CouponBase { kind: 'percent'; rateBps: number; capFen: number }
+export interface DeliveryCoupon extends CouponBase { kind: 'delivery'; capFen: number }
+export interface WaiverCoupon extends CouponBase { kind: 'waiver'; capFen: number }
+export type CouponDefinition = FixedCoupon | PercentCoupon | DeliveryCoupon | WaiverCoupon
+export interface WalletCoupon {
+  id: string
+  definition: CouponDefinition
+  claimedAt: number
+  expiresAt: number
+  usedAt: number | null
+  usedByOrderId: string | null
+}
+export interface CouponSelection {
+  mode: 'auto' | 'manual' | 'none'
+  productCouponId: string | null
+  deliveryCouponId: string | null
+  waiverCouponId: string | null
+}
+export interface MerchantPromotion { id: string; restaurantId: string; minSpendFen: number; amountFen: number; label: string }
+export interface PricingInput { restaurantId: string; subtotalFen: number; deliveryFeeFen: number; packingFeeFen: number; minOrderFen: number }
+export interface DiscountSnapshot { id: string; label: string; kind: 'merchant' | CouponKind; amountFen: number; couponId: string | null }
+export interface PricingQuote {
+  subtotalFen: number
+  deliveryFeeFen: number
+  packingFeeFen: number
+  discounts: DiscountSnapshot[]
+  totalDiscountFen: number
+  totalFen: number
+  selectedCouponIds: string[]
+  eligible: boolean
+  error: string | null
+}
+export interface UserPreferences { soundEnabled: boolean }

@@ -117,6 +117,9 @@
   --duration-fast: 140ms;
   --duration-med: 220ms;
   --duration-slow: 380ms;
+  --duration-price: 240ms;
+  --duration-reward: 620ms;
+  --duration-cart-flight: 420ms;
 
   --z-dock: 20;
   --z-nav: 30;

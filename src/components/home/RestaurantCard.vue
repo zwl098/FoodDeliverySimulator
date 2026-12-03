@@ -3,6 +3,7 @@ import { RouterLink } from 'vue-router'
 import CoverImage from '@/components/common/CoverImage.vue'
 import Price from '@/components/common/Price.vue'
 import type { Restaurant } from '@/types'
+import { promotionLabel } from '@/data/promotions'
 
 defineProps<{
   restaurant: Restaurant
@@ -25,6 +26,7 @@ defineProps<{
         <span>配送 <Price :fen="restaurant.deliveryFeeFen" compact /></span>
         <span>{{ restaurant.etaMin }}–{{ restaurant.etaMax }}分钟</span>
       </p>
+      <p v-if="promotionLabel(restaurant.id)" class="promotion">{{ promotionLabel(restaurant.id) }}</p>
       <p v-if="restaurant.tags.length" class="tags">{{ restaurant.tags.join(' / ') }}</p>
     </div>
   </RouterLink>
@@ -88,4 +90,5 @@ defineProps<{
 .card { height: 100%; border: 1px solid var(--color-border); box-shadow: none; transition: border-color var(--duration-fast) var(--ease-out); }
 .card:hover { border-color: var(--color-border-strong); }
 
+.promotion { margin: var(--space-2) 0 0; color: var(--color-accent-text); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
 </style>

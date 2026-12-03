@@ -8,10 +8,12 @@ import RestaurantHero from '@/components/restaurant/RestaurantHero.vue'
 import { foodsByRestaurant, getRestaurant } from '@/data'
 import { useCartStore, type AddLineInput } from '@/stores/cart'
 import type { Food } from '@/types'
+import { useCartFeedback } from '@/composables/useCartFeedback'
 
 const route = useRoute()
 const router = useRouter()
 const cart = useCartStore()
+const feedback = useCartFeedback()
 
 const restaurant = computed(() => getRestaurant(String(route.params.id)))
 
@@ -31,18 +33,20 @@ const sections = computed(() => {
 
 const pending = ref<AddLineInput | null>(null)
 
-function tryAdd(food: Food): void {
+function tryAdd(food: Food, event: MouseEvent): void {
   if (food.optionGroups.length > 0) {
     void router.push({ name: 'food', params: { id: food.id } })
     return
   }
   const input: AddLineInput = { food, quantity: 1, selectedOptions: [] }
   if (cart.addLine(input) === 'restaurant-conflict') pending.value = input
+  else feedback.added(food.imageId, event)
 }
 
 function confirmReplace(): void {
   if (!pending.value) return
   cart.clearAndAddLine(pending.value)
+  feedback.added(pending.value.food.imageId)
   pending.value = null
 }
 </script>
@@ -61,7 +65,7 @@ function confirmReplace(): void {
         v-for="food in block.items"
         :key="food.id"
         :food="food"
-        @add="tryAdd(food)"
+        @add="tryAdd(food, $event)"
       />
     </section>
     <ConfirmSheet

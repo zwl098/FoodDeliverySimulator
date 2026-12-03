@@ -14,8 +14,8 @@ export function readJson(key: string): unknown {
   }
 }
 
-export function writeJson(key: string, value: unknown): void {
-  localStorage.setItem(PREFIX + key, JSON.stringify(value))
+export function writeJson(key: string, value: unknown): boolean {
+  try { localStorage.setItem(PREFIX + key, JSON.stringify(value)); return true } catch { return false }
 }
 
 export function removeJson(key: string): void {

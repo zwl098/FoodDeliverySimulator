@@ -1,212 +1,74 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { getAddress, getFood, getRestaurant, pickDriverId } from '@/data'
-import type {
-  Address,
-  Delivery,
-  DeliveryRoute,
-  DeliverySimulationClock,
-  DeliveryStatus,
-  GeoPoint,
-  Order,
-  OrderItem,
-  SelectedFoodOption,
-  VirtualPayMethod,
-  VirtualPayment,
-} from '@/types'
-import { isDeliveryStatus, isTerminalStage, nextStage, stageIndex } from '@/utils/delivery'
+import type { DeliveryStatus, Order, OrderItem, PricingInput, VirtualPayMethod } from '@/types'
+import { isTerminalStage, nextStage, stageIndex } from '@/utils/delivery'
 import { createId } from '@/utils/id'
-import { isRecord, readJson, writeJson } from '@/utils/storage'
+import { writeJson } from '@/utils/storage'
+import { loadOrders } from '@/utils/order-storage'
+import { optionSummary } from '@/utils/options'
+import { quoteSignature } from '@/utils/pricing'
 import type { DeliverySimulationFrame } from '@/simulation/delivery'
 import { useCartStore } from './cart'
+import { useCouponStore } from './coupon'
 import { useUserStore } from './user'
 
-const STORAGE_KEY = 'orders'
-
-function isGeoPoint(value: unknown): value is GeoPoint {
-  return isRecord(value) && typeof value.lat === 'number' && typeof value.lng === 'number'
-}
-
-function isAddress(value: unknown): value is Address {
-  if (!isRecord(value)) return false
-  return (
-    typeof value.id === 'string'
-    && typeof value.label === 'string'
-    && typeof value.detail === 'string'
-    && isGeoPoint(value.point)
-  )
-}
-
-function isSelectedOption(value: unknown): value is SelectedFoodOption {
-  if (!isRecord(value)) return false
-  return (
-    typeof value.groupId === 'string'
-    && Array.isArray(value.choiceIds)
-    && value.choiceIds.every((id) => typeof id === 'string')
-  )
-}
-
-function isOrderItem(value: unknown): value is OrderItem {
-  if (!isRecord(value)) return false
-  return (
-    typeof value.id === 'string'
-    && typeof value.foodId === 'string'
-    && typeof value.foodName === 'string'
-    && typeof value.quantity === 'number'
-    && Array.isArray(value.selectedOptions)
-    && value.selectedOptions.every(isSelectedOption)
-    && typeof value.unitPriceFen === 'number'
-  )
-}
-
-function isRoute(value: unknown): value is DeliveryRoute {
-  if (!isRecord(value)) return false
-  return isGeoPoint(value.origin) && isGeoPoint(value.destination) && value.modeId === 'standard'
-}
-
-function isClock(value: unknown): value is DeliverySimulationClock {
-  if (!isRecord(value)) return false
-  return (
-    typeof value.elapsedMs === 'number'
-    && typeof value.speed === 'number'
-    && typeof value.paused === 'boolean'
-    && typeof value.progress === 'number'
-    && (value.routeProgress === null || typeof value.routeProgress === 'number')
-  )
-}
-
-function isDelivery(value: unknown): value is Delivery {
-  if (!isRecord(value)) return false
-  return (
-    isDeliveryStatus(value.status)
-    && typeof value.statusStartedAt === 'number'
-    && value.modeId === 'standard'
-    && (value.driverId === null || typeof value.driverId === 'string')
-    && isRoute(value.route)
-    && isClock(value.clock)
-  )
-}
-
-function isPayment(value: unknown): value is VirtualPayment {
-  if (!isRecord(value)) return false
-  return (
-    (value.method === 'wechat' || value.method === 'alipay' || value.method === 'balance')
-    && typeof value.paidAt === 'number'
-  )
-}
-
-function isOrder(value: unknown): value is Order {
-  if (!isRecord(value)) return false
-  return (
-    typeof value.id === 'string'
-    && typeof value.restaurantId === 'string'
-    && typeof value.restaurantName === 'string'
-    && typeof value.addressId === 'string'
-    && isAddress(value.addressSnapshot)
-    && Array.isArray(value.items)
-    && value.items.every(isOrderItem)
-    && typeof value.note === 'string'
-    && typeof value.subtotalFen === 'number'
-    && typeof value.deliveryFeeFen === 'number'
-    && typeof value.packingFeeFen === 'number'
-    && typeof value.totalFen === 'number'
-    && isPayment(value.payment)
-    && isDelivery(value.delivery)
-    && typeof value.placedAt === 'number'
-  )
-}
-
-function loadState(): { orders: Order[]; activeOrderId: string | null } {
-  const raw = readJson(STORAGE_KEY)
-  if (!isRecord(raw) || !Array.isArray(raw.orders)) {
-    return { orders: [], activeOrderId: null }
-  }
-  const orders = raw.orders.filter(isOrder)
-  const activeOrderId = typeof raw.activeOrderId === 'string' && orders.some((item) => item.id === raw.activeOrderId)
-    ? raw.activeOrderId
-    : null
-  return { orders, activeOrderId }
-}
-
 function toOrderItems(cart: ReturnType<typeof useCartStore>): OrderItem[] {
-  return cart.snapshotLines().map((item) => ({
-    id: item.id,
-    foodId: item.foodId,
-    foodName: getFood(item.foodId)?.name ?? '已下架餐品',
-    quantity: item.quantity,
-    selectedOptions: item.selectedOptions,
-    unitPriceFen: item.unitPriceFen,
-  }))
+  return cart.snapshotLines().map(item => {
+    const food = getFood(item.foodId)
+    return { ...item, foodName: food?.name ?? '已下架餐品', imageId: food?.imageId ?? 'missing', optionSummary: food ? optionSummary(food, item.selectedOptions) : '' }
+  })
 }
-
 export const useOrderStore = defineStore('order', () => {
-  const loaded = loadState()
+  const loaded = loadOrders()
   const orders = ref<Order[]>(loaded.orders)
   const activeOrderId = ref<string | null>(loaded.activeOrderId)
-
-  const activeOrder = computed(() =>
-    orders.value.find((item) => item.id === activeOrderId.value) ?? null,
-  )
-
-  const inFlightOrders = computed(() =>
-    orders.value.filter((item) => !isTerminalStage(item.delivery.status)),
-  )
-
-  function getById(orderId: string): Order | undefined {
-    return orders.value.find((item) => item.id === orderId)
-  }
-
-  function placeOrder(note = '', method: VirtualPayMethod = 'wechat'): Order | null {
+  const lastCheckoutError = ref('')
+  const coupons = useCouponStore()
+  coupons.reconcile(orders.value)
+  const activeOrder = computed(() => orders.value.find(item => item.id === activeOrderId.value) ?? null)
+  const inFlightOrders = computed(() => orders.value.filter(item => !isTerminalStage(item.delivery.status)))
+  const totals = computed(() => ({
+    count: orders.value.length,
+    paidFen: orders.value.reduce((sum, order) => sum + order.totalFen, 0),
+    savedFen: orders.value.reduce((sum, order) => sum + order.totalDiscountFen, 0),
+  }))
+  function getById(orderId: string): Order | undefined { return orders.value.find(item => item.id === orderId) }
+  function placeOrder(note = '', method: VirtualPayMethod = 'wechat', expectedQuote?: string): Order | null {
+    lastCheckoutError.value = ''
     const cart = useCartStore()
     const user = useUserStore()
-    if (cart.lines.length === 0 || !cart.minOrderMet) return null
-    const restaurantId = cart.restaurantId
-    if (!restaurantId) return null
-    const restaurant = getRestaurant(restaurantId)
+    const restaurant = cart.restaurantId ? getRestaurant(cart.restaurantId) : undefined
     const address = getAddress(user.profile.addressId)
-    if (!restaurant || !address) return null
-
+    if (!cart.lines.length || !cart.minOrderMet || !restaurant || !address) { lastCheckoutError.value = '请检查餐品、起送价和收货地址'; return null }
+    coupons.refresh()
+    coupons.reconcile(orders.value)
     const now = Date.now()
-    const order: Order = {
-      id: createId('ord'),
-      restaurantId,
-      restaurantName: restaurant.name,
-      addressId: address.id,
-      addressSnapshot: { ...address, point: { ...address.point } },
-      items: toOrderItems(cart),
-      note: note.trim(),
-      subtotalFen: cart.subtotalFen,
-      deliveryFeeFen: cart.deliveryFeeFen,
-      packingFeeFen: cart.packingFeeFen,
-      totalFen: cart.totalFen,
-      payment: { method, paidAt: now },
-      delivery: {
-        status: 'ORDER_PLACED',
-        statusStartedAt: now,
-        modeId: 'standard',
-        driverId: null,
-        route: {
-          origin: { ...restaurant.point },
-          destination: { ...address.point },
-          modeId: 'standard',
-        },
-        clock: {
-          elapsedMs: 0,
-          speed: 1,
-          paused: false,
-          progress: 0,
-          routeProgress: null,
-        },
-      },
-      placedAt: now,
+    const input: PricingInput = { restaurantId: restaurant.id, subtotalFen: cart.subtotalFen, deliveryFeeFen: cart.deliveryFeeFen, packingFeeFen: cart.packingFeeFen, minOrderFen: restaurant.minOrderFen }
+    const quote = coupons.quote(input, now)
+    if (!quote.eligible || expectedQuote && expectedQuote !== quoteSignature(quote)) {
+      lastCheckoutError.value = quote.error ?? '优惠或金额已变化，请重新确认；尚未下单，也未消耗优惠券'
+      return null
     }
-
-    orders.value.unshift(order)
+    const order: Order = {
+      id: createId('ord'), pricingVersion: 2, restaurantId: restaurant.id, restaurantName: restaurant.name,
+      addressId: address.id, addressSnapshot: { ...address, point: { ...address.point } }, items: toOrderItems(cart), note: note.trim(),
+      subtotalFen: quote.subtotalFen, deliveryFeeFen: quote.deliveryFeeFen, packingFeeFen: quote.packingFeeFen,
+      discounts: quote.discounts.map(line => ({ ...line })), totalDiscountFen: quote.totalDiscountFen, totalFen: quote.totalFen,
+      payment: { method: quote.totalFen === 0 ? 'free' : method, paidAt: now }, placedAt: now,
+      delivery: { status: 'ORDER_PLACED', statusStartedAt: now, modeId: 'standard', driverId: null,
+        route: { origin: { ...restaurant.point }, destination: { ...address.point }, modeId: 'standard' },
+        clock: { elapsedMs: 0, speed: 1, paused: false, progress: 0, routeProgress: null, sampledAt: now },
+      },
+    }
+    const next = [order, ...orders.value]
+    if (!writeJson('orders', { version: 2, orders: next, activeOrderId: order.id })) { lastCheckoutError.value = '订单无法保存，请检查浏览器存储空间；优惠券尚未消耗'; return null }
+    orders.value = next
     activeOrderId.value = order.id
+    coupons.markUsed(quote.selectedCouponIds, order.id, now)
     cart.clear()
     return order
   }
-
   function advanceStage(orderId: string): DeliveryStatus | null {
     const order = getById(orderId)
     if (!order) return null
@@ -214,59 +76,19 @@ export const useOrderStore = defineStore('order', () => {
     if (!following) return null
     order.delivery.status = following
     order.delivery.statusStartedAt = Date.now()
-    if (following === 'DRIVER_PICKING_UP' && !order.delivery.driverId) {
-      order.delivery.driverId = pickDriverId(order.id)
-    }
+    if (stageIndex(following) >= stageIndex('DRIVER_PICKING_UP') && !order.delivery.driverId) order.delivery.driverId = pickDriverId(order.id)
     return following
   }
-
-  function applySimulationFrame(orderId: string, frame: DeliverySimulationFrame): void {
+  function applySimulationFrame(orderId: string, frame: DeliverySimulationFrame, sampledAt = Date.now()): void {
     const order = getById(orderId)
     if (!order) return
-    const prevStatus = order.delivery.status
+    if (order.delivery.status !== frame.status) order.delivery.statusStartedAt = sampledAt
     order.delivery.status = frame.status
-    order.delivery.clock = {
-      elapsedMs: frame.elapsedTime,
-      speed: frame.speed,
-      paused: frame.paused,
-      progress: frame.progress,
-      routeProgress: frame.routeProgress,
-    }
-    if (prevStatus !== frame.status) {
-      order.delivery.statusStartedAt = Date.now()
-    }
-    if (stageIndex(frame.status) >= stageIndex('DRIVER_PICKING_UP') && !order.delivery.driverId) {
-      order.delivery.driverId = pickDriverId(order.id)
-    }
+    order.delivery.clock = { elapsedMs: frame.elapsedTime, speed: frame.speed, paused: frame.paused, progress: frame.progress, routeProgress: frame.routeProgress, sampledAt }
+    if (stageIndex(frame.status) >= stageIndex('DRIVER_PICKING_UP') && !order.delivery.driverId) order.delivery.driverId = pickDriverId(order.id)
   }
-
-  function persist(): void {
-    writeJson(STORAGE_KEY, { orders: orders.value, activeOrderId: activeOrderId.value })
-  }
-
-  function setActiveOrderId(orderId: string | null): void {
-    if (orderId && !getById(orderId)) return
-    activeOrderId.value = orderId
-  }
-
-  watch(
-    () =>
-      `${activeOrderId.value ?? ''}|${orders.value.map((item) =>
-        `${item.id}:${item.delivery.status}:${item.delivery.clock.paused}:${item.delivery.clock.speed}`,
-      ).join(',')}`,
-    persist,
-  )
-
-  return {
-    orders,
-    activeOrderId,
-    activeOrder,
-    inFlightOrders,
-    getById,
-    placeOrder,
-    advanceStage,
-    applySimulationFrame,
-    persist,
-    setActiveOrderId,
-  }
+  function persist(): void { writeJson('orders', { version: 2, orders: orders.value, activeOrderId: activeOrderId.value }) }
+  function setActiveOrderId(orderId: string | null): void { if (!orderId || getById(orderId)) activeOrderId.value = orderId }
+  watch(() => activeOrderId.value + '|' + orders.value.map(item => item.id + ':' + item.delivery.status + ':' + item.delivery.clock.speed + ':' + item.delivery.clock.paused).join(','), persist)
+  return { orders, activeOrderId, activeOrder, inFlightOrders, totals, lastCheckoutError, getById, placeOrder, advanceStage, applySimulationFrame, persist, setActiveOrderId }
 })

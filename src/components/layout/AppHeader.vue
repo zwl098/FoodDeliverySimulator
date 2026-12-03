@@ -42,9 +42,9 @@ const links = [
         <RouterLink class="icon-hit" to="/search" aria-label="搜索">
           <AppIcon name="search" :size="20" />
         </RouterLink>
-        <RouterLink class="icon-hit is-soft" to="/cart" aria-label="购物车">
+        <RouterLink class="icon-hit is-soft" data-cart-target to="/cart" aria-label="购物车">
           <AppIcon name="bag" :size="20" />
-          <span v-if="cart.itemCount > 0" class="cart-count">
+          <span v-if="cart.itemCount > 0" :key="cart.itemCount" class="cart-count">
             {{ cart.itemCount > 9 ? '9+' : cart.itemCount }}
           </span>
         </RouterLink>
