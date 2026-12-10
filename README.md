@@ -14,3 +14,30 @@ pnpm build
 ```
 
 开发规范见 [AGENTS.md](AGENTS.md)。
+
+## Cloudflare Workers 部署
+
+部署工具要求 Node.js 22.12 或更高版本。首次部署先安装依赖并授权账号：
+
+```bash
+pnpm install
+pnpm exec wrangler login
+```
+
+本地预览 Workers 环境：
+
+```bash
+pnpm run preview:worker
+```
+
+构建并发布：
+
+```bash
+pnpm run deploy
+```
+
+GitHub 自动部署设置：根目录 `/`，构建命令 `pnpm run build`，部署命令
+`pnpm exec wrangler deploy`。使用 Node.js 22.12 或更高版本，并提交
+`wrangler.jsonc`、`pnpm-workspace.yaml`、`package.json` 和 `pnpm-lock.yaml`。
+页面使用 Vue Router history 模式，Workers 配置了单页应用回退以支持直接访问和刷新路由。
+项目是模拟体验，不会创建真实外卖订单或支付。不要将账号令牌或其他密钥写入仓库。
